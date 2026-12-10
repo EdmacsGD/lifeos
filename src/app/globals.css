@@ -1,0 +1,414 @@
+@import "tailwindcss";
+
+/* Dark mode is driven by the "dark" class that next-themes puts on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* -------------------------------------------------------------------------- */
+/* Design tokens                                                              */
+/* -------------------------------------------------------------------------- */
+/* Surfaces step up in lightness instead of relying on shadows, so panels read  */
+/* clearly in both themes. The accent is swappable through data-accent.        */
+:root {
+  color-scheme: light;
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #f1f2f5;
+  --surface-3: #e6e8ed;
+  --line: #e3e5ea;
+  --line-strong: #cbd0d8;
+  --ink: #12141a;
+  --ink-2: #4a505c;
+  --ink-3: #7b818d;
+  --overlay: rgb(10 12 16 / 0.45);
+
+  --accent: #3155f5;
+  --accent-ink: #ffffff;
+  --accent-hover: #2445d9;
+
+  --danger: #df3f45;
+  --success: #23935f;
+  --warning: #c57a06;
+
+  --shadow-pop: 0 18px 40px -18px rgb(16 20 30 / 0.35), 0 2px 8px -2px rgb(16 20 30 / 0.08);
+  --shadow-soft: 0 1px 2px rgb(16 20 30 / 0.06);
+
+  /* Item palette (lists, events, habits, subjects, categories, goals) */
+  --c-slate: #64748b;
+  --c-red: #e5484d;
+  --c-orange: #f2650f;
+  --c-amber: #d4930a;
+  --c-lime: #5d9b0c;
+  --c-green: #28a066;
+  --c-teal: #0e9f8f;
+  --c-sky: #0b98d6;
+  --c-blue: #3a6cf0;
+  --c-indigo: #5755d4;
+  --c-violet: #8b4cc4;
+  --c-pink: #d23c97;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0b0d12;
+  --surface: #12151c;
+  --surface-2: #191d26;
+  --surface-3: #222734;
+  --line: #222632;
+  --line-strong: #343a4a;
+  --ink: #eceef3;
+  --ink-2: #a6adba;
+  --ink-3: #727a8a;
+  --overlay: rgb(0 0 0 / 0.6);
+
+  --accent: #7088ff;
+  --accent-ink: #0b0d12;
+  --accent-hover: #8ea0ff;
+
+  --danger: #ff6369;
+  --success: #3dd68c;
+  --warning: #f5b23d;
+
+  --shadow-pop: 0 24px 48px -16px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4);
+
+  --c-slate: #98a3b6;
+  --c-red: #ff6b70;
+  --c-orange: #ff8d45;
+  --c-amber: #ffc53d;
+  --c-lime: #a6e43c;
+  --c-green: #3fd58c;
+  --c-teal: #33cbb7;
+  --c-sky: #5ec6f5;
+  --c-blue: #7aa2ff;
+  --c-indigo: #9592f7;
+  --c-violet: #c08ef2;
+  --c-pink: #f27cc8;
+}
+
+/* Accent options (stored per user in user_settings.accent) */
+[data-accent="jade"] { --accent: #0f9474; --accent-hover: #0b7d62; }
+[data-accent="coral"] { --accent: #e0483c; --accent-hover: #c63a2f; }
+[data-accent="saffron"] { --accent: #c98400; --accent-hover: #ad7100; }
+[data-accent="orchid"] { --accent: #9c46d8; --accent-hover: #8636be; }
+[data-accent="graphite"] { --accent: #3d4554; --accent-hover: #2c333f; }
+.dark[data-accent="jade"] { --accent: #35d3a6; --accent-hover: #5fe0bb; }
+.dark[data-accent="coral"] { --accent: #ff7a6e; --accent-hover: #ff958b; }
+.dark[data-accent="saffron"] { --accent: #ffc145; --accent-hover: #ffd070; }
+.dark[data-accent="orchid"] { --accent: #c88cff; --accent-hover: #d6a6ff; }
+.dark[data-accent="graphite"] { --accent: #c7cdd8; --accent-hover: #dde1e8; }
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-hover: var(--accent-hover);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-control: 10px;
+  --radius-panel: 18px;
+
+  --shadow-pop: var(--shadow-pop);
+  --shadow-soft: var(--shadow-soft);
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-fade-in: fade-in 180ms var(--ease-out-quint);
+  --animate-fade-out: fade-out 140ms ease-in forwards;
+  --animate-pop-in: pop-in 220ms var(--ease-out-quint);
+  --animate-pop-out: pop-out 140ms ease-in forwards;
+  --animate-sheet-in: sheet-in 320ms var(--ease-out-quint);
+  --animate-sheet-out: sheet-out 200ms ease-in forwards;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Base                                                                       */
+/* -------------------------------------------------------------------------- */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 28%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ink-3);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  /* Native date and time pickers follow the theme */
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    opacity: 0.6;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Utilities                                                                  */
+/* -------------------------------------------------------------------------- */
+/* Item colors: set --c with colorStyle(name) and use these helpers. */
+@utility tint {
+  background-color: color-mix(in oklab, var(--c, var(--accent)) 14%, transparent);
+  color: var(--c, var(--accent));
+}
+@utility tint-soft {
+  background-color: color-mix(in oklab, var(--c, var(--accent)) 9%, transparent);
+}
+@utility fill-c {
+  background-color: var(--c, var(--accent));
+}
+@utility text-c {
+  color: var(--c, var(--accent));
+}
+@utility stroke-c {
+  stroke: var(--c, var(--accent));
+}
+@utility border-c {
+  border-color: var(--c, var(--accent));
+}
+@utility accent-soft {
+  background-color: color-mix(in oklab, var(--accent) 13%, transparent);
+}
+@utility panel {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Motion                                                                     */
+/* -------------------------------------------------------------------------- */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes pop-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.97); }
+}
+@keyframes sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes sheet-out {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 37%, var(--surface-2) 63%);
+  background-size: 400% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Rich text (notes editor and assistant replies)                             */
+/* -------------------------------------------------------------------------- */
+.rich {
+  color: var(--ink);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.rich > * + * {
+  margin-top: 0.75em;
+}
+.rich h1 {
+  font-family: var(--font-display);
+  font-size: 1.6em;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin-top: 1.4em;
+}
+.rich h2 {
+  font-family: var(--font-display);
+  font-size: 1.3em;
+  line-height: 1.25;
+  font-weight: 640;
+  margin-top: 1.3em;
+}
+.rich h3 {
+  font-size: 1.08em;
+  font-weight: 650;
+  margin-top: 1.2em;
+}
+.rich :is(h1, h2, h3):first-child {
+  margin-top: 0;
+}
+.rich ul {
+  list-style: disc;
+  padding-left: 1.35em;
+}
+.rich ol {
+  list-style: decimal;
+  padding-left: 1.45em;
+}
+.rich li + li {
+  margin-top: 0.25em;
+}
+.rich li > p {
+  margin: 0;
+}
+.rich a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.rich strong {
+  font-weight: 650;
+}
+.rich blockquote {
+  border-left: 3px solid var(--line-strong);
+  padding-left: 0.9em;
+  color: var(--ink-2);
+}
+.rich code {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.1em 0.35em;
+  font-size: 0.88em;
+}
+.rich pre {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.9em 1em;
+  overflow-x: auto;
+  font-size: 0.88em;
+  line-height: 1.55;
+}
+.rich pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.rich hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1.5em 0;
+}
+.rich table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+.rich th,
+.rich td {
+  border: 1px solid var(--line);
+  padding: 0.4em 0.6em;
+  text-align: left;
+}
+.rich mark {
+  background: color-mix(in oklab, var(--c-amber) 35%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 0.1em;
+}
+.rich ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.1em;
+}
+.rich ul[data-type="taskList"] li {
+  display: flex;
+  gap: 0.6em;
+  align-items: flex-start;
+}
+.rich ul[data-type="taskList"] li > label {
+  flex: none;
+  margin-top: 0.28em;
+}
+.rich ul[data-type="taskList"] li > label input {
+  width: 1.05em;
+  height: 1.05em;
+  accent-color: var(--accent);
+}
+.rich ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+.rich ul[data-type="taskList"] li > div {
+  flex: 1;
+}
+
+/* Tiptap */
+.ProseMirror {
+  outline: none;
+  min-height: 50vh;
+}
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--ink-3);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
