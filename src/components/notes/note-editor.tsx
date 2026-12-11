@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/menu";
 import { Skeleton, Tooltip } from "@/components/ui/misc";
 import type { Note } from "@/lib/database.types";
-import { timeLabel } from "@/lib/dates";
+import { timeLabel, LOCALE } from "@/lib/dates";
 import { errorMessage } from "@/lib/errors";
 import { useDeleteNote, useNote, useSaveNote, type NoteDraft } from "@/lib/queries/notes";
 import { cn, downloadFile } from "@/lib/utils";
@@ -267,7 +267,7 @@ function LoadedEditor({ note }: { note: Note }) {
           <EditorContent editor={editor} />
         </div>
         <p className="mt-10 text-[12px] text-ink-3">
-          {words} {words === 1 ? "word" : "words"}, created {new Date(note.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
+          {words} {words === 1 ? "word" : "words"}, created {new Date(note.created_at).toLocaleDateString(LOCALE, { day: "numeric", month: "short", year: "numeric" })}
         </p>
       </div>
     </div>

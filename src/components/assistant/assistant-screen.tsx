@@ -18,7 +18,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import { EmptyState, ErrorState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/misc";
 import { useDisplayName } from "@/components/layout/user-menu";
-import { fromDateKey, shortDate, timeLabel, toDateKey } from "@/lib/dates";
+import { fromDateKey, shortDate, timeLabel, toDateKey, LOCALE } from "@/lib/dates";
 import { useToday } from "@/lib/hooks/use-today";
 import { useAiStatus, useConversationMessages, useConversations, useDeleteConversation } from "@/lib/queries/assistant";
 import { qk } from "@/lib/queries/keys";
@@ -445,7 +445,7 @@ const TOOLS: Record<string, ToolInfo> = {
 /** Tool results carry dates as YYYY-MM-DD; show them the way the rest of the app does. */
 function dayLabel(value: unknown) {
   const s = String(value);
-  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? fromDateKey(s).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) : s;
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? fromDateKey(s).toLocaleDateString(LOCALE, { weekday: "short", day: "numeric", month: "short" }) : s;
 }
 
 function ToolChip({ name, state, output, error }: { name: string; state: string; output?: unknown; error?: string }) {

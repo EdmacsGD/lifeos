@@ -18,7 +18,7 @@ import { ProgressRing } from "@/components/ui/progress";
 import { Segmented } from "@/components/ui/segmented";
 import type { StudyItem, StudyItemKind, StudySession, Subject } from "@/lib/database.types";
 import { colorStyle } from "@/lib/colors";
-import { daysBetween, describeDue, durationLabel, fromDateKey, longDate, monthLabel, shortDate, startOfWeek, timeLabel, toDateKey, type DateKey } from "@/lib/dates";
+import { daysBetween, describeDue, durationLabel, fromDateKey, longDate, monthLabel, shortDate, startOfWeek, timeLabel, toDateKey, type DateKey, LOCALE } from "@/lib/dates";
 import { useToday } from "@/lib/hooks/use-today";
 import { useFocusSessions, useLogFocus } from "@/lib/queries/focus";
 import { useSaveStudySession, useStudyItems, useStudySessions, useSubjects, useToggleStudyItem } from "@/lib/queries/study";
@@ -466,7 +466,7 @@ function WeekPlan({
                 <span className={cn("text-[12px] font-semibold", isToday ? "text-accent" : "text-ink-2")}>
                   <span className="md:hidden">{longDate(fromDateKey(d))}</span>
                   <span className="hidden md:inline">
-                    {fromDateKey(d).toLocaleDateString(undefined, { weekday: "short" })} {fromDateKey(d).getDate()}
+                    {fromDateKey(d).toLocaleDateString(LOCALE, { weekday: "short" })} {fromDateKey(d).getDate()}
                   </span>
                 </span>
                 <button type="button" aria-label={`Plan a session on ${longDate(fromDateKey(d))}`} onClick={() => onAdd(d)} className="inline-flex size-6 items-center justify-center rounded-[7px] text-ink-3 hover:bg-surface-2 hover:text-ink">

@@ -14,7 +14,7 @@ import { Page } from "@/components/ui/page";
 import { layoutDay } from "@/lib/calendar-layout";
 import type { CalendarEvent, Task } from "@/lib/database.types";
 import { colorStyle } from "@/lib/colors";
-import { fromDateKey, isDateKey, longDate, monthLabel, startOfWeek, timeLabel, toDateKey, weekdayLabels, type DateKey } from "@/lib/dates";
+import { fromDateKey, isDateKey, longDate, monthLabel, startOfWeek, timeLabel, toDateKey, weekdayLabels, type DateKey, LOCALE } from "@/lib/dates";
 import { useIsDesktop } from "@/lib/hooks/use-media";
 import { useNow } from "@/lib/hooks/use-now";
 import { useToday } from "@/lib/hooks/use-today";
@@ -441,7 +441,7 @@ function TimeGrid({
               onClick={() => cols > 1 && onPickDay(d)}
               className={cn("flex flex-col items-center gap-0.5 border-l border-line py-2", cols > 1 && "hover:bg-surface-2/60")}
             >
-              <span className="text-[12px] font-medium text-ink-3">{date.toLocaleDateString(undefined, { weekday: "short" })}</span>
+              <span className="text-[12px] font-medium text-ink-3">{date.toLocaleDateString(LOCALE, { weekday: "short" })}</span>
               <span className={cn("inline-flex size-8 items-center justify-center rounded-full font-display text-[17px] font-semibold tabular", isToday && "bg-accent text-accent-ink")}>
                 {date.getDate()}
               </span>
@@ -466,7 +466,7 @@ function TimeGrid({
           <div className="relative">
             {Array.from({ length: 23 }, (_, h) => (
               <span key={h} className="absolute right-2 -translate-y-1/2 text-[11px] tabular text-ink-3" style={{ top: HOUR * (h + 1) }}>
-                {new Date(2000, 0, 1, h + 1).toLocaleTimeString(undefined, { hour: "numeric" })}
+                {`${String(h + 1).padStart(2, "0")}:00`}
               </span>
             ))}
           </div>

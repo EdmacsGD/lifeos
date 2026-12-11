@@ -20,7 +20,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import type { FocusSession } from "@/lib/database.types";
-import { durationLabel, fromDateKey, shortDate, timeLabel, toDateKey } from "@/lib/dates";
+import { durationLabel, fromDateKey, shortDate, timeLabel, toDateKey, LOCALE } from "@/lib/dates";
 import { useToday } from "@/lib/hooks/use-today";
 import { useDeleteFocusSession, useFocusSessions, useLogFocus } from "@/lib/queries/focus";
 import { useSubjects } from "@/lib/queries/study";
@@ -334,7 +334,7 @@ function FocusStats() {
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = addDays(todayStart, i - 6);
     const key = toDateKey(d);
-    return { key, label: d.toLocaleDateString(undefined, { weekday: "narrow" }), value: Math.round((byDay.get(key) ?? 0) / 60), highlight: key === today };
+    return { key, label: d.toLocaleDateString(LOCALE, { weekday: "narrow" }), value: Math.round((byDay.get(key) ?? 0) / 60), highlight: key === today };
   });
   const weekTotal = week.reduce((n, d) => n + d.value, 0);
   const goalPct = daily_focus_goal_minutes ? todaySeconds / 60 / daily_focus_goal_minutes : 0;

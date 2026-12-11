@@ -2,7 +2,7 @@
 
 import { CalendarDays, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { addDaysToKey, describeDue, fromDateKey, startOfWeek, toDateKey, type DateKey } from "@/lib/dates";
+import { addDaysToKey, describeDue, fromDateKey, startOfWeek, toDateKey, type DateKey, LOCALE } from "@/lib/dates";
 import { addDays } from "date-fns";
 import { useToday } from "@/lib/hooks/use-today";
 import { useSettings } from "@/components/app/session";
@@ -70,7 +70,7 @@ export function DatePicker({
             >
               <CalendarDays className="size-4 text-ink-3" />
               <span className={cn("flex-1 truncate", value ? toneClass[due.tone] : "text-ink-3")}>
-                {value ? `${due.label}${due.tone === "later" || due.tone === "overdue" ? "" : ` (${fromDateKey(value).toLocaleDateString(undefined, { day: "numeric", month: "short" })})`}` : placeholder}
+                {value ? `${due.label}${due.tone === "later" || due.tone === "overdue" ? "" : ` (${fromDateKey(value).toLocaleDateString(LOCALE, { day: "numeric", month: "short" })})`}` : placeholder}
               </span>
             </button>
           )}

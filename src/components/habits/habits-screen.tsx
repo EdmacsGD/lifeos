@@ -17,7 +17,7 @@ import { Page, PageHeader } from "@/components/ui/page";
 import { ProgressRing } from "@/components/ui/progress";
 import type { Habit } from "@/lib/database.types";
 import { colorStyle } from "@/lib/colors";
-import { addDaysToKey, fromDateKey, longDate, shortDate, startOfWeek, toDateKey, weekdayLabels, type DateKey } from "@/lib/dates";
+import { addDaysToKey, fromDateKey, longDate, shortDate, startOfWeek, toDateKey, weekdayLabels, type DateKey, LOCALE } from "@/lib/dates";
 import { useToday } from "@/lib/hooks/use-today";
 import { countsByHabit, useDeleteHabit, useHabitLogs, useHabits, useSetHabitCount, useUpdateHabit } from "@/lib/queries/habits";
 import { habitStats, isScheduledOn, type HabitStats } from "@/lib/streaks";
@@ -116,7 +116,7 @@ export function HabitsScreen() {
             <div className="grid grid-cols-7 gap-1.5 pr-[88px]">
               {days.map((d) => (
                 <span key={d} className={cn("w-8 text-center text-[11px] font-medium", d === today ? "text-accent" : "text-ink-3")}>
-                  {fromDateKey(d).toLocaleDateString(undefined, { weekday: "narrow" })}
+                  {fromDateKey(d).toLocaleDateString(LOCALE, { weekday: "narrow" })}
                   <span className="block tabular">{fromDateKey(d).getDate()}</span>
                 </span>
               ))}

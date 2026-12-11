@@ -15,9 +15,9 @@ const STROKE = 18;
 const PAD = 26;
 const LABEL_HOURS = [0, 6, 12, 18];
 
-/** "00" or "12 AM": the same clock style as the time shown in the middle of the dial. */
+/** 24-hour labels: 00, 06, 12, 18. */
 function hourLabel(h: number) {
-  return new Date(2000, 0, 1, h).toLocaleTimeString(undefined, { hour: "numeric" }).replace(/\s+/g, " ");
+  return String(h).padStart(2, "0");
 }
 // The "now" hand runs from just inside the focus ring to the outer edge, so it never
 // crosses the time and the "next up" text in the middle.

@@ -1,4 +1,5 @@
 import {
+
   addDays,
   differenceInCalendarDays,
   format,
@@ -6,6 +7,9 @@ import {
   parse,
   startOfWeek as dfStartOfWeek,
 } from "date-fns";
+
+/** European style everywhere: 24-hour clock and day before month ("11 Dec", "15:14"). */
+export const LOCALE = "en-GB";
 
 /**
  * Dates without a time ("2026-12-10") are stored as plain strings called date keys.
@@ -53,7 +57,7 @@ export function weekKeys(key: DateKey, weekStartsOn: 0 | 1): DateKey[] {
 
 /** Weekday names in display order, starting at the user's first day of the week. */
 export function weekdayLabels(weekStartsOn: 0 | 1, style: "narrow" | "short" = "short"): string[] {
-  const fmt = new Intl.DateTimeFormat(undefined, { weekday: style });
+  const fmt = new Intl.DateTimeFormat(LOCALE, { weekday: style });
   // 2023-01-01 was a Sunday.
   return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2023, 0, 1 + ((i + weekStartsOn) % 7))));
 }
@@ -70,14 +74,14 @@ export function describeDue(key: DateKey | null, today: DateKey): { label: strin
   const date = fromDateKey(key);
   if (diff < 0) return { label: shortDate(date, today), tone: "overdue" };
   if (diff < 7) {
-    return { label: new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date), tone: "soon" };
+    return { label: new Intl.DateTimeFormat(LOCALE, { weekday: "short" }).format(date), tone: "soon" };
   }
   return { label: shortDate(date, today), tone: "later" };
 }
 
 export function shortDate(date: Date, today?: DateKey): string {
   const sameYear = today ? today.slice(0, 4) === toDateKey(date).slice(0, 4) : true;
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(LOCALE, {
     day: "numeric",
     month: "short",
     ...(sameYear ? {} : { year: "numeric" }),
@@ -85,15 +89,15 @@ export function shortDate(date: Date, today?: DateKey): string {
 }
 
 export function longDate(date: Date): string {
-  return new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" }).format(date);
+  return new Intl.DateTimeFormat(LOCALE, { weekday: "long", day: "numeric", month: "long" }).format(date);
 }
 
 export function monthLabel(date: Date): string {
-  return new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(LOCALE, { month: "long", year: "numeric" }).format(date);
 }
 
 export function timeLabel(date: Date): string {
-  return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(date);
+  return new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
 }
 
 /** "1 h 5 min", "25 min", "40 s". */
