@@ -255,6 +255,47 @@ export type Transaction = {
   updated_at: string;
 };
 
+export type SharedGroup = {
+  id: string;
+  name: string;
+  currency: string;
+  split_mode: "equal" | "custom" | "none";
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type SharedGroupMember = {
+  group_id: string;
+  user_id: string;
+  display_name: string;
+  share: number;
+  joined_at: string;
+};
+
+export type SharedGroupInvite = {
+  id: string;
+  group_id: string;
+  email: string;
+  invited_by: string;
+  created_at: string;
+};
+
+export type SharedExpense = {
+  id: string;
+  group_id: string;
+  kind: "expense" | "settlement";
+  paid_by: string;
+  paid_to: string | null;
+  amount: number;
+  category: string;
+  description: string;
+  occurred_on: string;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+};
+
 export type AiConversation = {
   id: string;
   user_id: string;
@@ -323,6 +364,10 @@ export type Database = {
       focus_sessions: Table<FocusSession, "started_at" | "ended_at" | "duration_seconds">;
       expense_categories: Table<ExpenseCategory, "name">;
       transactions: Table<Transaction, "kind" | "amount">;
+      shared_groups: Table<SharedGroup, never>;
+      shared_group_members: Table<SharedGroupMember, "group_id" | "user_id">;
+      shared_group_invites: Table<SharedGroupInvite, "group_id" | "email" | "invited_by">;
+      shared_expenses: Table<SharedExpense, "group_id" | "paid_by" | "amount">;
       ai_conversations: Table<AiConversation, never>;
       ai_messages: {
         Row: AiMessageRow;
@@ -340,6 +385,11 @@ export type Database = {
       ensure_user_setup: { Args: Record<string, never>; Returns: undefined };
       delete_my_account: { Args: Record<string, never>; Returns: undefined };
       consume_ai_request: { Args: { p_daily_limit: number }; Returns: number };
+      create_shared_group: { Args: { p_name?: string }; Returns: string };
+      invite_to_shared_group: { Args: { p_group: string; p_email: string }; Returns: undefined };
+      accept_shared_group_invite: { Args: { p_invite: string }; Returns: string };
+      leave_shared_group: { Args: { p_group: string }; Returns: undefined };
+      set_shared_group_split: { Args: { p_group: string; p_mode: string; p_my_share?: number }; Returns: undefined };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

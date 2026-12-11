@@ -1,3 +1,4 @@
+import { sharedSummary } from "@/lib/shared";
 import { describe, expect, it } from "vitest";
 import type { CalendarEvent, Habit } from "@/lib/database.types";
 import { layoutDay } from "@/lib/calendar-layout";
@@ -250,5 +251,48 @@ describe("durationLabel", () => {
     expect(durationLabel(45)).toBe("45 s");
     expect(durationLabel(30 * 60)).toBe("30 min");
     expect(durationLabel(90 * 60)).toBe("1 h 30 min");
+  });
+});
+
+describe("sharedSummary", () => {
+  const members = [
+    { user_id: "mom", share: 60 },
+    { user_id: "dad", share: 40 },
+  ];
+  const exp = (paid_by: string, amount: number) => ({ kind: "expense" as const, paid_by, paid_to: null, amount });
+
+  it("splits 50/50 and says who owes whom", () => {
+    const s = sharedSummary("equal", members, [exp("mom", 100), exp("dad", 20)]);
+    expect(s.total).toBe(120);
+    expect(s.spent.get("mom")).toBe(100);
+    expect(s.balance.get("mom")).toBe(40);
+    expect(s.owed).toEqual({ from: "dad", to: "mom", amount: 40 });
+  });
+
+  it("uses custom shares", () => {
+    const s = sharedSummary("custom", members, [exp("dad", 100)]);
+    // Mom should carry 60, she paid nothing: she owes Dad 60.
+    expect(s.owed).toEqual({ from: "mom", to: "dad", amount: 60 });
+  });
+
+  it("settlements bring the balance to zero", () => {
+    const s = sharedSummary("equal", members, [
+      exp("mom", 100),
+      { kind: "settlement", paid_by: "dad", paid_to: "mom", amount: 50 },
+    ]);
+    expect(s.balance.get("mom")).toBe(0);
+    expect(s.owed).toBeNull();
+    expect(s.total).toBe(100);
+  });
+
+  it("shows no debt when splitting is off, or with one parent", () => {
+    expect(sharedSummary("none", members, [exp("mom", 80)]).owed).toBeNull();
+    expect(sharedSummary("equal", [members[0]], [exp("mom", 80)]).owed).toBeNull();
+  });
+
+  it("handles cents without float drift", () => {
+    const s = sharedSummary("equal", members, [exp("mom", 0.1), exp("mom", 0.2)]);
+    expect(s.total).toBe(0.3);
+    expect(s.owed).toEqual({ from: "dad", to: "mom", amount: 0.15 });
   });
 });

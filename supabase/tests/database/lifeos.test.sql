@@ -32,8 +32,9 @@ select is(
 select is(
   (select count(*)::int from pg_tables
     where schemaname = 'public'
+      and tablename not like 'shared\_%'  -- shared tables are narrower on purpose (see shared.test.sql)
       and not has_table_privilege('authenticated', format('%I.%I', schemaname, tablename), 'select,insert,update,delete')),
-  0, 'authenticated has full privileges on every public table');
+  0, 'authenticated has full privileges on every personal table');
 select is(
   (select count(*)::int from pg_tables
     where schemaname = 'public'

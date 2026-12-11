@@ -29,4 +29,7 @@ export const qk = {
   messages: (id: string) => ["ai-messages", id] as const,
   search: (q: string) => ["search", q] as const,
   aiStatus: ["ai-status"] as const,
+  sharedGroups: ["shared", "groups"] as const,
+  sharedInvites: ["shared", "invites"] as const,
+  sharedExpenses: (groupId: string) => ["shared", "expenses", groupId] as const,
 };

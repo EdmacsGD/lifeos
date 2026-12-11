@@ -12,6 +12,7 @@ const PROTECTED_PREFIXES = [
   "/notes",
   "/study",
   "/expenses",
+  "/shared",
   "/focus",
   "/goals",
   "/assistant",

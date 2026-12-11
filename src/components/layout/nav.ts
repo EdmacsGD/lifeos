@@ -1,5 +1,5 @@
 import {
-  CalendarDays, Flame, GraduationCap, LayoutDashboard, ListTodo, NotebookPen, Settings, Sparkles, Target, Timer, Wallet,
+  Baby, CalendarDays, Flame, GraduationCap, LayoutDashboard, ListTodo, NotebookPen, Settings, Sparkles, Target, Timer, Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -24,6 +24,7 @@ export const NAV_GROUPS: NavItem[][] = [
   [
     { href: "/notes", label: "Notes", icon: NotebookPen, description: "Rich-text notes" },
     { href: "/expenses", label: "Expenses", icon: Wallet, description: "Spending and budgets" },
+    { href: "/shared", label: "Child costs", icon: Baby, description: "Shared with the other parent" },
   ],
 ];
 
