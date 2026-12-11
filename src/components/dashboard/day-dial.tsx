@@ -13,19 +13,17 @@ const R_FOCUS = 104;
 const STROKE = 18;
 // Room around the dial for the hour labels, which sit outside the ring.
 const PAD = 26;
-const LABEL_HOURS = [0, 6, 12, 18];
-
-/** 24-hour labels: 00, 06, 12, 18. */
-function hourLabel(h: number) {
-  return String(h).padStart(2, "0");
-}
+// A real clock face: 12 hours around the circle, 12 at the top.
+const SPAN = 720;
+const LABELS = [12, 3, 6, 9];
 // The "now" hand runs from just inside the focus ring to the outer edge, so it never
 // crosses the time and the "next up" text in the middle.
 const HAND_IN = R_FOCUS - 14;
 const HAND_OUT = R_OUTER + STROKE / 2 + 1;
 
+/** Minutes are counted from the start of the half day shown (00:00 or 12:00). */
 function angle(minutes: number) {
-  return (minutes / 1440) * Math.PI * 2 - Math.PI / 2;
+  return (minutes / SPAN) * Math.PI * 2 - Math.PI / 2;
 }
 
 function point(r: number, minutes: number) {
@@ -37,21 +35,29 @@ function arc(r: number, from: number, to: number) {
   const span = Math.max(to - from, 4);
   const [x0, y0] = point(r, from);
   const [x1, y1] = point(r, from + span);
-  return `M ${x0} ${y0} A ${r} ${r} 0 ${span > 720 ? 1 : 0} 1 ${x1} ${y1}`;
+  return `M ${x0} ${y0} A ${r} ${r} 0 ${span > SPAN / 2 ? 1 : 0} 1 ${x1} ${y1}`;
 }
 
 export type DialFocus = { start: Date; end: Date };
 
 /**
- * Today on a 24-hour dial: events and study sessions as arcs on the outer ring,
- * logged focus time on the inner ring, and a hand for the current time.
+ * The current half of today (00:00 to 12:00, or 12:00 to 24:00) on a clock face:
+ * events and study sessions as arcs on the outer ring, logged focus time on the
+ * inner ring, and a hand for the current time. Items outside that half stay in the
+ * list under the dial.
  */
 export function DayDial({ items, focus, now, dayStart, onOpen }: { items: CalItem[]; focus: DialFocus[]; now: Date; dayStart: Date; onOpen: (item: CalItem) => void }) {
   const [hover, setHover] = useState<string | null>(null);
   const dayStartMs = dayStart.getTime();
-  const toMin = (d: Date) => Math.min(1440, Math.max(0, (d.getTime() - dayStartMs) / 60000));
+  const nowOfDay = Math.min(1439, Math.max(0, (now.getTime() - dayStartMs) / 60000));
+  const halfStart = nowOfDay < SPAN ? 0 : SPAN;
+  // Position on the face, clipped to the half day shown.
+  const toMin = (d: Date) => Math.min(SPAN, Math.max(0, (d.getTime() - dayStartMs) / 60000 - halfStart));
   const nowMin = toMin(now);
+  const inHalf = (start: Date, end: Date) => toMin(end) > 0 && toMin(start) < SPAN;
   const timed = items.filter((i) => !i.allDay);
+  const onFace = timed.filter((i) => inHalf(i.start, i.end));
+  const focusOnFace = focus.filter((f) => inHalf(f.start, f.end));
   const [hx0, hy0] = point(HAND_IN, nowMin);
   const [hx, hy] = point(HAND_OUT, nowMin);
   const next = timed.find((i) => i.start.getTime() > now.getTime());
@@ -63,25 +69,24 @@ export function DayDial({ items, focus, now, dayStart, onOpen }: { items: CalIte
     <div className="relative mx-auto aspect-square w-full max-w-[300px]">
       <svg viewBox={`${-PAD} ${-PAD} ${SIZE + PAD * 2} ${SIZE + PAD * 2}`} className="size-full" role="img" aria-label={`Day dial: ${timed.length} scheduled items, ${focusMinutes} minutes of focus so far`}>
         {/* The part of the day that has passed */}
-        <path d={`M ${C} ${C} L ${point(R_FOCUS - 10, 0).join(" ")} A ${R_FOCUS - 10} ${R_FOCUS - 10} 0 ${nowMin > 720 ? 1 : 0} 1 ${point(R_FOCUS - 10, nowMin).join(" ")} Z`} fill="var(--surface-2)" />
+        <path d={`M ${C} ${C} L ${point(R_FOCUS - 10, 0).join(" ")} A ${R_FOCUS - 10} ${R_FOCUS - 10} 0 ${nowMin > SPAN / 2 ? 1 : 0} 1 ${point(R_FOCUS - 10, nowMin).join(" ")} Z`} fill="var(--surface-2)" />
         <circle cx={C} cy={C} r={R_OUTER} fill="none" stroke="var(--surface-3)" strokeWidth={STROKE} />
         <circle cx={C} cy={C} r={R_FOCUS} fill="none" stroke="var(--surface-2)" strokeWidth={6} />
-        {Array.from({ length: 24 }, (_, h) => {
-          const major = h % 6 === 0;
+        {Array.from({ length: 12 }, (_, h) => {
+          const major = h % 3 === 0;
           const [x0, y0] = point(R_OUTER + STROKE / 2 + 3, h * 60);
           const [x1, y1] = point(R_OUTER + STROKE / 2 + (major ? 10 : 6), h * 60);
           return <line key={h} x1={x0} y1={y0} x2={x1} y2={y1} stroke="var(--ink-3)" strokeOpacity={major ? 0.9 : 0.35} strokeWidth={major ? 1.5 : 1} />;
         })}
-        {/* Hour labels make clear this is a 24-hour dial: midnight at the top, noon at the bottom. */}
-        {LABEL_HOURS.map((h) => {
-          const [x, y] = point(R_OUTER + STROKE / 2 + 20, h * 60);
+        {LABELS.map((label, i) => {
+          const [x, y] = point(R_OUTER + STROKE / 2 + 20, i * 180);
           return (
-            <text key={h} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="11" fill="var(--ink-3)">
-              {hourLabel(h)}
+            <text key={label} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="12" fontWeight={600} fill="var(--ink-3)">
+              {label}
             </text>
           );
         })}
-        {focus.map((f, i) => (
+        {focusOnFace.map((f, i) => (
           <motion.path
             key={`f${i}`}
             d={arc(R_FOCUS, toMin(f.start), toMin(f.end))}
@@ -94,7 +99,7 @@ export function DayDial({ items, focus, now, dayStart, onOpen }: { items: CalIte
             transition={{ duration: 0.6, delay: 0.5 + i * 0.05, ease: [0.22, 1, 0.36, 1] }}
           />
         ))}
-        {timed.map((item, i) => (
+        {onFace.map((item, i) => (
           <motion.path
             key={item.key}
             d={arc(R_OUTER, toMin(item.start), toMin(item.end))}

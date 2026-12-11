@@ -11,7 +11,7 @@ Setup takes about 15 minutes: see [docs/SETUP.md](docs/SETUP.md).
 
 | Module | What you can do |
 | --- | --- |
-| Dashboard | A 24-hour day dial with your events, study sessions and focus time; today's tasks, habits, spending, deadlines, goals and recent notes |
+| Dashboard | A clock-face dial of the current half day with your events, study sessions and focus time; today's tasks, habits, spending, deadlines, goals and recent notes |
 | Tasks | Lists, subtasks, priorities, due dates, Today / Upcoming / Inbox views, undo. Quick add understands `Essay friday !high #school` |
 | Calendar | Month, week and day views, all-day events, repeating events (daily, weekdays, weekly, monthly, yearly), click a slot to add |
 | Habits | Daily or chosen weekdays, counts per day (8 glasses), streaks, 26-week heatmap, past days fixable from the week grid |
