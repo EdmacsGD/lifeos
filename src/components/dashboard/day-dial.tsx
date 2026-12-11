@@ -11,6 +11,14 @@ const C = SIZE / 2;
 const R_OUTER = 128;
 const R_FOCUS = 104;
 const STROKE = 18;
+// Room around the dial for the hour labels, which sit outside the ring.
+const PAD = 26;
+const LABEL_HOURS = [0, 6, 12, 18];
+
+/** "00" or "12 AM": the same clock style as the time shown in the middle of the dial. */
+function hourLabel(h: number) {
+  return new Date(2000, 0, 1, h).toLocaleTimeString(undefined, { hour: "numeric" }).replace(/\s+/g, " ");
+}
 // The "now" hand runs from just inside the focus ring to the outer edge, so it never
 // crosses the time and the "next up" text in the middle.
 const HAND_IN = R_FOCUS - 14;
@@ -53,7 +61,7 @@ export function DayDial({ items, focus, now, dayStart, onOpen }: { items: CalIte
 
   return (
     <div className="relative mx-auto aspect-square w-full max-w-[300px]">
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="size-full" role="img" aria-label={`Day dial: ${timed.length} scheduled items, ${focusMinutes} minutes of focus so far`}>
+      <svg viewBox={`${-PAD} ${-PAD} ${SIZE + PAD * 2} ${SIZE + PAD * 2}`} className="size-full" role="img" aria-label={`Day dial: ${timed.length} scheduled items, ${focusMinutes} minutes of focus so far`}>
         {/* The part of the day that has passed */}
         <path d={`M ${C} ${C} L ${point(R_FOCUS - 10, 0).join(" ")} A ${R_FOCUS - 10} ${R_FOCUS - 10} 0 ${nowMin > 720 ? 1 : 0} 1 ${point(R_FOCUS - 10, nowMin).join(" ")} Z`} fill="var(--surface-2)" />
         <circle cx={C} cy={C} r={R_OUTER} fill="none" stroke="var(--surface-3)" strokeWidth={STROKE} />
@@ -64,11 +72,12 @@ export function DayDial({ items, focus, now, dayStart, onOpen }: { items: CalIte
           const [x1, y1] = point(R_OUTER + STROKE / 2 + (major ? 10 : 6), h * 60);
           return <line key={h} x1={x0} y1={y0} x2={x1} y2={y1} stroke="var(--ink-3)" strokeOpacity={major ? 0.9 : 0.35} strokeWidth={major ? 1.5 : 1} />;
         })}
-        {[0, 6, 12, 18].map((h) => {
-          const [x, y] = point(R_OUTER + STROKE / 2 + 21, h * 60);
+        {/* Hour labels make clear this is a 24-hour dial: midnight at the top, noon at the bottom. */}
+        {LABEL_HOURS.map((h) => {
+          const [x, y] = point(R_OUTER + STROKE / 2 + 20, h * 60);
           return (
-            <text key={h} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="10" fill="var(--ink-3)">
-              {String(h).padStart(2, "0")}
+            <text key={h} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="11" fill="var(--ink-3)">
+              {hourLabel(h)}
             </text>
           );
         })}
@@ -106,7 +115,7 @@ export function DayDial({ items, focus, now, dayStart, onOpen }: { items: CalIte
         <line x1={hx0} y1={hy0} x2={hx} y2={hy} stroke="var(--ink)" strokeWidth={2.5} strokeLinecap="round" />
         <circle cx={hx0} cy={hy0} r={4} fill="var(--danger)" stroke="var(--surface)" strokeWidth={2} />
       </svg>
-      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-16 text-center">
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-[76px] text-center">
         {hovered ? (
           <>
             <span className="line-clamp-2 text-sm font-semibold">{hovered.title}</span>
