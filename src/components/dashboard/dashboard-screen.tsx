@@ -10,6 +10,7 @@ import { AgendaRow } from "@/components/calendar/calendar-screen";
 import { useCalendarItems, type CalItem } from "@/components/calendar/calendar-items";
 import { EventDialog } from "@/components/calendar/event-dialog";
 import { HabitLogButton } from "@/components/habits/habits-screen";
+import { WeatherButton } from "@/components/dashboard/weather-button";
 import { TaskDialog } from "@/components/tasks/task-dialog";
 import { QuickAddBar } from "@/components/tasks/tasks-screen";
 import { Button } from "@/components/ui/button";
@@ -91,7 +92,10 @@ export function DashboardScreen() {
           </h1>
           <p className="mt-1 text-sm text-ink-2">Today you have {summary}.</p>
         </div>
-        <AskBar />
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <WeatherButton />
+          <AskBar />
+        </div>
       </header>
 
       <div className="grid gap-5 lg:grid-cols-12">

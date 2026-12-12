@@ -1,3 +1,4 @@
+import { degrees, describeWeather, parseForecast } from "@/lib/weather";
 import { sharedSummary } from "@/lib/shared";
 import { describe, expect, it } from "vitest";
 import type { CalendarEvent, Habit } from "@/lib/database.types";
@@ -294,5 +295,29 @@ describe("sharedSummary", () => {
     const s = sharedSummary("equal", members, [exp("mom", 0.1), exp("mom", 0.2)]);
     expect(s.total).toBe(0.3);
     expect(s.owed).toEqual({ from: "dad", to: "mom", amount: 0.15 });
+  });
+});
+
+describe("weather", () => {
+  it("names WMO codes in plain words", () => {
+    expect(describeWeather(63)).toEqual({ kind: "rain", label: "Raining" });
+    expect(describeWeather(0).kind).toBe("clear");
+    expect(describeWeather(73).label).toBe("Snowing");
+    expect(describeWeather(96).kind).toBe("thunder");
+    expect(describeWeather(42).label).toBe("Unknown");
+  });
+
+  it("starts the hour list at the current hour", () => {
+    const hours = Array.from({ length: 48 }, (_, i) => `2026-12-${12 + Math.floor(i / 24)}T${String(i % 24).padStart(2, "0")}:00`);
+    const w = parseForecast({
+      current: { time: "2026-12-12T09:45", temperature_2m: 3.4, apparent_temperature: -0.4, weather_code: 61, is_day: 1, wind_speed_10m: 5.2 },
+      hourly: { time: hours, temperature_2m: hours.map((_, i) => i), weather_code: hours.map(() => 3), precipitation_probability: hours.map(() => 50) },
+      daily: { temperature_2m_max: [5, 6], temperature_2m_min: [1, 0], precipitation_probability_max: [80, 20] },
+    });
+    expect(w.hours[0]).toEqual({ time: "09:00", temperature: 3.4, code: 61, rainChance: 50 });
+    expect(w.hours[1]).toEqual({ time: "10:00", temperature: 10, code: 3, rainChance: 50 });
+    expect(w.hours).toHaveLength(6);
+    expect(w.rainChance).toBe(80);
+    expect(degrees(w.feelsLike)).toBe("0°");
   });
 });
