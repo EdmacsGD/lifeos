@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useSettings, useUpdateSettings, useUser } from "@/components/app/session";
+import { Switch } from "@/components/ui/switch";
 import { ThemeSegmented } from "@/components/app/theme-toggle";
 import { exportCsv } from "@/components/expenses/expenses-screen";
 import { useSignOut } from "@/components/layout/user-menu";
@@ -172,6 +173,40 @@ export function SettingsScreen() {
               ))}
             </div>
           </Row>
+        </Group>
+
+        <Group title="Reminders">
+          <Row
+            title="Email reminders"
+            description={
+              <>
+                Sent to {email}. Tasks with a time and calendar events get one before they start, and at 08:00 you get a list of
+                today&apos;s tasks that have no time.
+              </>
+            }
+          >
+            <Switch
+              aria-label="Email reminders"
+              checked={settings.reminder_emails}
+              onCheckedChange={(on) =>
+                update.mutate({ reminder_emails: on }, { onSuccess: () => toast.success(on ? "Email reminders on" : "Email reminders off") })
+              }
+            />
+          </Row>
+          {settings.reminder_emails ? (
+            <Row title="How long before" description="Emails are checked every 5 minutes, so one can come up to 5 minutes later.">
+              <Segmented
+                aria-label="How long before"
+                value={String(settings.reminder_minutes) as "30" | "60" | "120"}
+                onChange={(v) => update.mutate({ reminder_minutes: Number(v) as 30 | 60 | 120 })}
+                options={[
+                  { value: "30", label: "30 min" },
+                  { value: "60", label: "1 hour" },
+                  { value: "120", label: "2 hours" },
+                ]}
+              />
+            </Row>
+          ) : null}
         </Group>
 
         <Group title="Region">

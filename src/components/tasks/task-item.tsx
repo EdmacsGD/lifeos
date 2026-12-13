@@ -37,7 +37,7 @@ export function TaskItem({
   const toggle = useToggleTask();
   const update = useUpdateTask();
   const remove = useDeleteTask();
-  const due = describeDue(task.due_date, today);
+  const due = describeDue(task.due_date, today, task.due_time);
   const done = Boolean(task.completed_at);
 
   return (

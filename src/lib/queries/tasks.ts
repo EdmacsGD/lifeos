@@ -74,6 +74,7 @@ function draftTask(userId: string, input: TaskInsert): Task {
     notes: input.notes ?? "",
     priority: input.priority ?? 0,
     due_date: input.due_date ?? null,
+    due_time: input.due_time ?? null,
     completed_at: input.completed_at ?? null,
     created_at: now,
     updated_at: now,

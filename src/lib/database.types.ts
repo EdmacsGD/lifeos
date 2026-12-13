@@ -42,6 +42,8 @@ export type UserSettings = {
   auto_start_breaks: boolean;
   auto_start_focus: boolean;
   daily_focus_goal_minutes: number;
+  reminder_emails: boolean;
+  reminder_minutes: 30 | 60 | 120;
   created_at: string;
   updated_at: string;
 };
@@ -110,6 +112,8 @@ export type Task = {
   notes: string;
   priority: Priority;
   due_date: string | null;
+  /** "HH:MM:SS" in the user's time zone, only with a due_date. */
+  due_time: string | null;
   completed_at: string | null;
   created_at: string;
   updated_at: string;

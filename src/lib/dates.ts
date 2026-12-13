@@ -65,7 +65,18 @@ export function weekdayLabels(weekStartsOn: 0 | 1, style: "narrow" | "short" = "
 export type DueTone = "overdue" | "today" | "soon" | "later" | "none";
 
 /** Human label for a due date relative to today: Today, Tomorrow, Fri, 12 Dec... */
-export function describeDue(key: DateKey | null, today: DateKey): { label: string; tone: DueTone } {
+/** "15:00:00" -> "15:00". */
+export function shortTime(time: string | null | undefined): string | null {
+  return time ? time.slice(0, 5) : null;
+}
+
+export function describeDue(key: DateKey | null, today: DateKey, time?: string | null): { label: string; tone: DueTone } {
+  const due = describeDueDate(key, today);
+  const t = shortTime(time);
+  return t && key ? { ...due, label: `${due.label}, ${t}` } : due;
+}
+
+function describeDueDate(key: DateKey | null, today: DateKey): { label: string; tone: DueTone } {
   if (!key) return { label: "No date", tone: "none" };
   const diff = daysBetween(today, key);
   if (diff === 0) return { label: "Today", tone: "today" };

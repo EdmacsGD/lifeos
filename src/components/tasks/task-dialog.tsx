@@ -61,6 +61,15 @@ export function TaskDialog({
   );
 }
 
+/** "No time" plus every quarter hour, in 24-hour time. Keeps an odd saved time (09:10) selectable. */
+function timeOptions(current: string) {
+  const times: string[] = [];
+  for (let m = 0; m < 24 * 60; m += 15) times.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
+  if (current && !times.includes(current)) times.push(current);
+  times.sort();
+  return [{ value: "__none", label: "No time" }, ...times.map((t) => ({ value: t, label: t }))];
+}
+
 function TaskForm({ task, defaults, onDone }: { task: Task | null; defaults?: Defaults; onDone: () => void }) {
   const today = useToday();
   const router = useRouter();
@@ -76,6 +85,7 @@ function TaskForm({ task, defaults, onDone }: { task: Task | null; defaults?: De
   const [title, setTitle] = useState(task?.title ?? "");
   const [notes, setNotes] = useState(task?.notes ?? "");
   const [dueDate, setDueDate] = useState<DateKey | null>(task?.due_date ?? defaults?.dueDate ?? null);
+  const [dueTime, setDueTime] = useState(task?.due_time?.slice(0, 5) ?? "");
   const [priority, setPriority] = useState<Priority>(task?.priority ?? 0);
   const [listId, setListId] = useState<string | null>(task?.list_id ?? defaults?.listId ?? null);
   const [goalId, setGoalId] = useState<string | null>(task?.goal_id ?? defaults?.goalId ?? null);
@@ -99,9 +109,12 @@ function TaskForm({ task, defaults, onDone }: { task: Task | null; defaults?: De
     if (!finalTitle) return setError("Give the task a title.");
     if (finalTitle.length > 500) return setError("Keep the title under 500 characters.");
     setError(null);
+    const finalDate = parsed?.dueDate ?? dueDate;
+    // A time only means something on a day.
+    const finalTime = finalDate && dueTime ? dueTime : null;
 
     if (!isNew) {
-      updateTask.mutate({ id: task.id, patch: { title: finalTitle, notes, due_date: dueDate, priority, list_id: listId, goal_id: goalId } });
+      updateTask.mutate({ id: task.id, patch: { title: finalTitle, notes, due_date: dueDate, due_time: finalTime, priority, list_id: listId, goal_id: goalId } });
       onDone();
       return;
     }
@@ -120,7 +133,8 @@ function TaskForm({ task, defaults, onDone }: { task: Task | null; defaults?: De
       id: newId(),
       title: finalTitle,
       notes,
-      due_date: parsed?.dueDate ?? dueDate,
+      due_date: finalDate,
+      due_time: finalTime,
       priority: parsed?.priority ?? priority,
       list_id: finalList,
       goal_id: goalId,
@@ -226,9 +240,18 @@ function TaskForm({ task, defaults, onDone }: { task: Task | null; defaults?: De
           maxLength={10000}
         />
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-[1fr_116px_1fr]">
           <Field label="Due date">
             <DatePicker value={parsed?.dueDate ?? dueDate} onChange={setDueDate} />
+          </Field>
+          <Field label="Time" hint={parsed?.dueDate ?? dueDate ? undefined : "Pick a date first"}>
+            <Select
+              aria-label="Due time"
+              value={(parsed?.dueDate ?? dueDate) && dueTime ? dueTime : "__none"}
+              onValueChange={(v) => setDueTime(v === "__none" ? "" : v)}
+              options={timeOptions(dueTime)}
+              disabled={!(parsed?.dueDate ?? dueDate)}
+            />
           </Field>
           <Field label="List">
             <Select

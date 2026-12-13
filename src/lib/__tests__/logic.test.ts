@@ -1,3 +1,4 @@
+import { buildEmail, groupByUser, timeUntil, type ReminderRow } from "../../../supabase/functions/send-reminders/email";
 import { degrees, describeWeather, parseForecast } from "@/lib/weather";
 import { sharedSummary } from "@/lib/shared";
 import { describe, expect, it } from "vitest";
@@ -319,5 +320,46 @@ describe("weather", () => {
     expect(w.hours).toHaveLength(6);
     expect(w.rainChance).toBe(80);
     expect(degrees(w.feelsLike)).toBe("0°");
+  });
+});
+
+describe("reminder emails", () => {
+  const row = (over: Partial<ReminderRow>): ReminderRow => ({
+    user_id: "u1",
+    email: "ola@example.com",
+    time_zone: "Europe/Oslo",
+    kind: "task",
+    ref: "task:1",
+    title: "Dentist",
+    due_at: "2026-12-14T14:00:00Z",
+    items: null,
+    ...over,
+  });
+  const now = new Date("2026-12-14T13:05:00Z");
+
+  it("names one task with its local time", () => {
+    const mail = buildEmail([row({})], now, "https://app.test");
+    expect(mail.to).toBe("ola@example.com");
+    expect(mail.subject).toBe("Reminder: Dentist at 15:00");
+    expect(mail.text).toContain("Task: Dentist, 15:00 (in 55 min)");
+  });
+
+  it("escapes titles in the HTML", () => {
+    const mail = buildEmail([row({ title: "<b>x</b> & co" })], now, "https://app.test");
+    expect(mail.html).toContain("&lt;b&gt;x&lt;/b&gt; &amp; co");
+    expect(mail.html).not.toContain("<b>x</b>");
+  });
+
+  it("puts the morning list and timed items in one email", () => {
+    const mail = buildEmail([row({}), row({ kind: "morning", ref: "morning:1", title: null, items: ["Buy milk", "Homework"] })], now, "https://app.test");
+    expect(mail.subject).toBe("Reminder: 2 things coming up");
+    expect(mail.text).toContain("- Homework");
+    expect(buildEmail([row({ kind: "morning", title: null, items: ["Buy milk", "Homework"] })], now, "x").subject).toBe("Today: 2 tasks to do");
+  });
+
+  it("groups by person and formats the wait", () => {
+    expect(groupByUser([row({}), row({ user_id: "u2" }), row({ ref: "task:2" })]).map((g) => g.length)).toEqual([2, 1]);
+    expect(timeUntil("2026-12-14T15:10:00Z", now)).toBe("in 2 h 5 min");
+    expect(timeUntil("2026-12-14T13:00:00Z", now)).toBe("now");
   });
 });

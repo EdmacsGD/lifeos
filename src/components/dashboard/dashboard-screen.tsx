@@ -178,7 +178,7 @@ function AskBar() {
 function TodayTasks({ tasks, today, loading, className }: { tasks: Task[]; today: string; loading: boolean; className?: string }) {
   const toggle = useToggleTask();
   const [editing, setEditing] = useState<Task | null>(null);
-  const sorted = [...tasks].sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? "") || b.priority - a.priority);
+  const sorted = [...tasks].sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? "") || (a.due_time ?? "99").localeCompare(b.due_time ?? "99") || b.priority - a.priority);
   return (
     <Card title="Due today" icon={ListTodo} href="/tasks?view=today" className={className} action={tasks.length ? <span className="text-[13px] tabular text-ink-3">{tasks.length}</span> : undefined}>
       <QuickAddBar defaults={{ dueDate: today, listId: null }} today={today} placeholder="Add a task for today" />
@@ -192,7 +192,7 @@ function TodayTasks({ tasks, today, loading, className }: { tasks: Task[]; today
       ) : (
         <ul className="-mt-3 max-h-[280px] space-y-0.5 overflow-y-auto">
           {sorted.slice(0, 12).map((t) => {
-            const due = describeDue(t.due_date, today);
+            const due = describeDue(t.due_date, today, t.due_time);
             return (
               <li key={t.id} className={cn("relative flex items-center gap-2 rounded-[10px] px-1 py-1.5", rowHover)}>
                 <CheckButton checked={false} priority={t.priority} onToggle={() => toggle(t)} label={`Complete ${t.title}`} className="z-10" />

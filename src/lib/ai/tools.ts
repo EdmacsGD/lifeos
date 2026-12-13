@@ -234,41 +234,45 @@ export function buildTools(ctx: ToolContext) {
     }),
 
     create_task: tool({
-      description: "Create a task. Resolve relative dates (tomorrow, Friday) to YYYY-MM-DD in the user's time zone first.",
+      description: "Create a task. Resolve relative dates (tomorrow, Friday) to YYYY-MM-DD in the user's time zone first. Give due_time when the user names a time; it needs a due_date.",
       inputSchema: z.object({
         title: z.string().min(1).max(500),
         due_date: dateKey.optional(),
+        due_time: timeHM.optional().describe("Time of day, for example 15:00. Email reminders use it."),
         priority: z.enum(["none", "low", "medium", "high"]).optional(),
         list: z.string().max(60).optional().describe("List name. Created if it does not exist."),
         notes: z.string().max(5000).optional(),
       }),
-      execute: async ({ title, due_date, priority, list, notes }) => {
+      execute: async ({ title, due_date, due_time, priority, list, notes }) => {
+        if (due_time && !due_date) throw new Error("A time needs a due_date too.");
         const l = list ? await findOrCreateList(list) : null;
         const row = check(
           await sb
             .from("tasks")
-            .insert({ title: title.trim(), due_date: due_date ?? null, priority: PRIORITY[priority ?? "none"], list_id: l?.id ?? null, notes: notes ?? "" })
-            .select("id,title,due_date")
+            .insert({ title: title.trim(), due_date: due_date ?? null, due_time: due_time ?? null, priority: PRIORITY[priority ?? "none"], list_id: l?.id ?? null, notes: notes ?? "" })
+            .select("id,title,due_date,due_time")
             .single(),
-        ) as { id: string; title: string; due_date: string | null };
-        return { created: true, id: row.id, title: row.title, due: row.due_date, list: l?.name ?? "Inbox", link: `/tasks?task=${row.id}` };
+        ) as { id: string; title: string; due_date: string | null; due_time: string | null };
+        return { created: true, id: row.id, title: row.title, due: row.due_date, time: row.due_time?.slice(0, 5) ?? null, list: l?.name ?? "Inbox", link: `/tasks?task=${row.id}` };
       },
     }),
 
     update_task: tool({
-      description: "Change a task: rename, reschedule (due_date null removes the date), change priority, add notes, or mark it done (completed true) or not done.",
+      description: "Change a task: rename, reschedule (due_date null removes the date and time; due_time null removes only the time), change priority, add notes, or mark it done (completed true) or not done.",
       inputSchema: z.object({
         id: z.string().uuid(),
         title: z.string().min(1).max(500).optional(),
         due_date: dateKey.nullable().optional(),
+        due_time: timeHM.nullable().optional(),
         priority: z.enum(["none", "low", "medium", "high"]).optional(),
         completed: z.boolean().optional(),
         notes: z.string().max(10000).optional(),
       }),
-      execute: async ({ id, title, due_date, priority, completed, notes }) => {
+      execute: async ({ id, title, due_date, due_time, priority, completed, notes }) => {
         const patch: Database["public"]["Tables"]["tasks"]["Update"] = {};
         if (title !== undefined) patch.title = title.trim();
         if (due_date !== undefined) patch.due_date = due_date;
+        if (due_time !== undefined) patch.due_time = due_time;
         if (priority !== undefined) patch.priority = PRIORITY[priority];
         if (notes !== undefined) patch.notes = notes;
         if (completed !== undefined) patch.completed_at = completed ? new Date().toISOString() : null;
